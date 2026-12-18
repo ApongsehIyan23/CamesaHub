@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   CAMESA Academic Resource Hub — design tokens (Tailwind v4, CSS-first @theme)
+   Utilities are generated from these: bg-primary, text-ink-2, rounded-card,
+   shadow-card, font-sans, etc.
+--------------------------------------------------------------------------- */
+@theme {
+  /* neutrals */
+  --color-canvas: #eef1f6;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f6fa;
+  --color-border: #e3e8f0;
+  --color-ink: #0f1b2d;
+  --color-ink-2: #46536a;
+  --color-ink-3: #6b7689;
+
+  /* brand */
+  --color-primary: #2563eb;
+  --color-primary-strong: #1d4ed8;
+  --color-primary-soft: #e8f0fe;
+  --color-accent: #6d5ef0;
+  --color-accent-soft: #eceafe;
+
+  /* status */
+  --color-success: #16a34a;
+  --color-success-soft: #dcfce7;
+  --color-warning: #d97706;
+  --color-warning-soft: #fbebd2;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fde4e4;
+  --color-star: #fbbf24;
+
+  /* file types */
+  --color-pdf: #dc2626;
+  --color-pdf-soft: #fde4e4;
+  --color-note: #2563eb;
+  --color-note-soft: #e8f0fe;
+  --color-sim: #6d5ef0;
+  --color-sim-soft: #eceafe;
+
+  /* subject tile palettes (bg / fg) */
+  --color-tile-blue: #e3edff;
+  --color-tile-blue-fg: #2563eb;
+  --color-tile-teal: #d6f5ef;
+  --color-tile-teal-fg: #0d9488;
+  --color-tile-pink: #fce4ef;
+  --color-tile-pink-fg: #db2777;
+  --color-tile-violet: #eceafe;
+  --color-tile-violet-fg: #6d5ef0;
+  --color-tile-amber: #fdebcb;
+  --color-tile-amber-fg: #b45309;
+  --color-tile-green: #dcf5e3;
+  --color-tile-green-fg: #16a34a;
+
+  /* radius */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-card: 16px;
+  --radius-xl: 20px;
+
+  /* shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 27, 45, 0.05);
+  --shadow-card: 0 2px 8px rgba(15, 27, 45, 0.05);
+  --shadow-md: 0 6px 18px rgba(15, 27, 45, 0.07);
+  --shadow-lg: 0 16px 40px rgba(15, 27, 45, 0.12);
+
+  /* type */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Visible focus for keyboard users across all interactive elements */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+@utility sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skeleton shimmer — static grey by default, animation only enhances */
+@keyframes camesa-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-border);
+  border-radius: 8px;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.65),
+    transparent
+  );
+  animation: camesa-shimmer 1.4s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
