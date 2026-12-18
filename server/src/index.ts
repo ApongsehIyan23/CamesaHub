@@ -1,7 +1,7 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import app from "./app";
+import app from "../../api/_server/app";
 
 const PORT = parseInt(process.env.PORT ?? "3001");
 
