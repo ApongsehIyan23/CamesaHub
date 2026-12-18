@@ -1,8 +1,8 @@
 import { Router } from "express";
 import crypto from "crypto";
-import { sql } from "../db.js";
-import { requireAdmin } from "../middleware/auth.js";
-import { getLocationForTopic } from "../lib/location.js";
+import { sql } from "../db";
+import { requireAdmin } from "../middleware/auth";
+import { getLocationForTopic } from "../lib/location";
 
 const router = Router();
 

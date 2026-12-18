@@ -1,4 +1,4 @@
-import { sql } from "../db.js";
+import { sql } from "../db";
 
 export interface FileLocation {
   programme: string;

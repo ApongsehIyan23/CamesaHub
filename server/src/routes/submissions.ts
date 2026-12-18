@@ -2,7 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import path from "path";
 import crypto from "crypto";
-import { sql } from "../db.js";
+import { sql } from "../db";
 
 const uploadDir = process.env.UPLOAD_DIR ?? "./uploads";
 

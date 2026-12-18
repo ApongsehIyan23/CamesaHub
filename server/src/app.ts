@@ -1,10 +1,10 @@
 import express from "express";
 import cors from "cors";
-import catalogueRoutes from "./routes/catalogue.js";
-import searchRoutes from "./routes/search.js";
-import submissionRoutes from "./routes/submissions.js";
-import authRoutes from "./routes/auth.js";
-import adminRoutes from "./routes/admin.js";
+import catalogueRoutes from "./routes/catalogue";
+import searchRoutes from "./routes/search";
+import submissionRoutes from "./routes/submissions";
+import authRoutes from "./routes/auth";
+import adminRoutes from "./routes/admin";
 
 const app = express();
 
