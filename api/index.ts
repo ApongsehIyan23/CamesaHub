@@ -1,20 +1,28 @@
 import type { Request, Response } from "express";
 
-let handler: any;
+let app: any = null;
 let initError: string | null = null;
+let loading: Promise<void> | null = null;
 
-try {
-  const { default: app } = await import("../server/src/app");
-  handler = app;
-} catch (err: any) {
-  initError = err?.message ?? String(err);
-  console.error("API init failed:", err);
+function init() {
+  if (!loading) {
+    loading = import("../server/src/app")
+      .then((mod) => {
+        app = mod.default;
+      })
+      .catch((err) => {
+        initError = err?.message ?? String(err);
+        console.error("API init failed:", err);
+      });
+  }
+  return loading;
 }
 
-export default function (req: Request, res: Response) {
+export default async function handler(req: Request, res: Response) {
+  await init();
   if (initError) {
     res.status(500).json({ error: "API failed to initialize", detail: initError });
     return;
   }
-  return handler(req, res);
+  return app(req, res);
 }
