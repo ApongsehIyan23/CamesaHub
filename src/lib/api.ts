@@ -163,6 +163,18 @@ export const deleteFile = (id: string): Promise<{ ok: true }> =>
     headers: { "Content-Type": "application/json", ...authHeaders() },
   });
 
+export const adminCreateFile = (body: {
+  uploadId: string;
+  title: string;
+  type: string;
+  topicId: string;
+}): Promise<ResourceFile> =>
+  request("/admin/files", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(body),
+  });
+
 export const getStats = (): Promise<{
   pending: number;
   files: number;

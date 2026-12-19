@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, Plus, RotateCcw, Trash2 } from "lucide-react";
-import type { ResourceFile, Submission } from "@/types";
+import { LogOut, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import type { FileType, Subject, Topic, ResourceFile, Submission } from "@/types";
 import * as api from "@/lib/api";
 import { clearToken, getUser } from "@/lib/auth";
+import { fileTypeLabel } from "@/lib/format";
 import { useAsync } from "@/hooks/useAsync";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -13,11 +14,14 @@ import { IconButton } from "@/components/ui/IconButton";
 import { FileTypeIcon } from "@/components/FileTypeIcon";
 import { SubmissionCard } from "@/components/SubmissionCard";
 import { LoadingList, ErrorState, EmptyState } from "@/components/states/States";
+import { Field, Input, Select } from "@/components/ui/Field";
 
 export function DashboardPage() {
   const navigate = useNavigate();
   const uploadInput = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<"pending" | "files">("pending");
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [showUploadForm, setShowUploadForm] = useState(false);
 
   const stats = useAsync(() => api.getStats(), []);
   const pending = useAsync(() => api.getPendingSubmissions(), []);
@@ -79,7 +83,25 @@ export function DashboardPage() {
       <Button block onClick={() => uploadInput.current?.click()}>
         <Plus size={20} strokeWidth={1.8} /> Upload new file
       </Button>
-      <input ref={uploadInput} type="file" className="sr-only" aria-hidden="true" />
+      <input
+        ref={uploadInput}
+        type="file"
+        className="sr-only"
+        aria-hidden="true"
+        onChange={(e) => {
+          const f = e.target.files?.[0] ?? null;
+          if (f) { setUploadFile(f); setShowUploadForm(true); }
+          e.target.value = "";
+        }}
+      />
+
+      {showUploadForm && uploadFile && (
+        <AdminUploadForm
+          file={uploadFile}
+          onClose={() => { setShowUploadForm(false); setUploadFile(null); }}
+          onDone={() => { setShowUploadForm(false); setUploadFile(null); managed.reload(); stats.reload(); }}
+        />
+      )}
 
       {/* stats */}
       <div className="grid grid-cols-3 gap-2.5">
@@ -184,6 +206,92 @@ function Stat({
         {value ?? "—"}
       </div>
       <div className="text-xs text-ink-3">{label}</div>
+    </Card>
+  );
+}
+
+function AdminUploadForm({
+  file,
+  onClose,
+  onDone,
+}: {
+  file: File;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [title, setTitle] = useState(file.name.replace(/\.[^.]+$/, ""));
+  const [type, setType] = useState<FileType>("pdf");
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [topics, setTopics] = useState<Topic[]>([]);
+  const [selectedSubjectId, setSelectedSubjectId] = useState("");
+  const [topicId, setTopicId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.getSubjects("sem_gm_y2_s1").then((s) => {
+      setSubjects(s);
+      if (s.length) setSelectedSubjectId(s[0].id);
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!selectedSubjectId) return;
+    api.getTopics(selectedSubjectId).then((t) => {
+      setTopics(t);
+      if (t.length) setTopicId(t[0].id);
+    }).catch(() => {});
+  }, [selectedSubjectId]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!title.trim() || !topicId) { setError("Fill in all fields."); return; }
+    setBusy(true);
+    setError(null);
+    try {
+      const { uploadId } = await api.uploadFile(file);
+      await api.adminCreateFile({ uploadId, title: title.trim(), type, topicId });
+      onDone();
+    } catch {
+      setError("Upload failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card className="relative flex flex-col gap-3 p-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-bold text-ink">Upload new file</h3>
+        <IconButton label="Cancel" onClick={onClose}><X size={18} strokeWidth={1.8} /></IconButton>
+      </div>
+      <p className="truncate text-xs text-ink-3">{file.name} · {(file.size / 1024).toFixed(0)} KB</p>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <Field label="Title" htmlFor="admin-title">
+          <Input id="admin-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </Field>
+        <Field label="File type" htmlFor="admin-type">
+          <Select id="admin-type" value={type} onChange={(e) => setType(e.target.value as FileType)}>
+            {(["pdf", "notes", "case_sim"] as FileType[]).map((t) => (
+              <option key={t} value={t}>{fileTypeLabel[t]}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Subject" htmlFor="admin-subject">
+          <Select id="admin-subject" value={selectedSubjectId} onChange={(e) => setSelectedSubjectId(e.target.value)}>
+            {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </Select>
+        </Field>
+        <Field label="Topic" htmlFor="admin-topic">
+          <Select id="admin-topic" value={topicId} onChange={(e) => setTopicId(e.target.value)}>
+            {topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </Select>
+        </Field>
+        {error && <p className="text-[13px] font-medium text-danger">{error}</p>}
+        <Button type="submit" block disabled={busy}>
+          {busy ? "Uploading…" : "Upload"}
+        </Button>
+      </form>
     </Card>
   );
 }
