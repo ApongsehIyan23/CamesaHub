@@ -163,7 +163,7 @@ export function UploadForm({
           Where it belongs
         </div>
         <div className="grid grid-cols-2 gap-2.5">
-          <Select aria-label="Programme" defaultValue={programmes[0].id}>
+          <Select aria-label="Programme" defaultValue={programmes[0]?.id ?? ""}>
             {programmes.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
