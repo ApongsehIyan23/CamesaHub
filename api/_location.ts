@@ -1,4 +1,4 @@
-import { sql } from "../db";
+import { sql } from "./_db";
 
 export interface FileLocation {
   programme: string;
@@ -8,16 +8,10 @@ export interface FileLocation {
   topic: string;
 }
 
-export async function getLocationForTopic(
-  topicId: string,
-): Promise<FileLocation> {
+export async function getLocationForTopic(topicId: string): Promise<FileLocation> {
   const rows = await sql`
-    SELECT
-      p.name  AS programme,
-      y.number AS year,
-      sem.number AS semester,
-      sub.name AS subject,
-      t.name   AS topic
+    SELECT p.name AS programme, y.number AS year, sem.number AS semester,
+           sub.name AS subject, t.name AS topic
     FROM topics t
     JOIN subjects sub ON sub.id = t.subject_id
     JOIN semesters sem ON sem.id = sub.semester_id
@@ -25,8 +19,6 @@ export async function getLocationForTopic(
     JOIN programmes p ON p.id = y.programme_id
     WHERE t.id = ${topicId}
   `;
-  if (!rows.length) {
-    return { programme: "", year: 0, semester: 0, subject: "", topic: "" };
-  }
+  if (!rows.length) return { programme: "", year: 0, semester: 0, subject: "", topic: "" };
   return rows[0] as FileLocation;
 }
