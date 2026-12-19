@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { sql } from "./_db";
-import { getLocationForTopic } from "./_location";
+import { sql } from "./_db.js";
+import { getLocationForTopic } from "./_location.js";
 
 const router = Router();
 

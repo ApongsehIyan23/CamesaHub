@@ -1,7 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
-import { sql } from "./_db";
-import { signToken } from "./_auth";
+import { sql } from "./_db.js";
+import { signToken } from "./_auth.js";
 
 const router = Router();
 

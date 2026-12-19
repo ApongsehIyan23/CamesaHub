@@ -1,8 +1,8 @@
 import { Router } from "express";
 import crypto from "crypto";
-import { sql } from "./_db";
-import { requireAdmin } from "./_auth";
-import { getLocationForTopic } from "./_location";
+import { sql } from "./_db.js";
+import { requireAdmin } from "./_auth.js";
+import { getLocationForTopic } from "./_location.js";
 
 const router = Router();
 router.use(requireAdmin);
