@@ -42,6 +42,7 @@ const NAV: NavItemDef[] = [
   { to: "/browse", label: "Browse", Icon: LayoutGrid },
   { to: "/search", label: "Search", Icon: Search },
   { to: "/submit", label: "Submit", Icon: Upload },
+  { to: "/admin", label: "Admin", Icon: Shield },
 ];
 
 function Sidebar() {
@@ -66,17 +67,10 @@ function Sidebar() {
             }
           >
             <Icon size={20} strokeWidth={1.8} />
-            {label === "Submit" ? "Submit a file" : label}
+            {label === "Submit" ? "Submit a file" : label === "Admin" ? "VP admin" : label}
           </NavLink>
         ))}
       </nav>
-      <hr className="my-4 border-border" />
-      <NavLink
-        to="/admin"
-        className="flex items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-semibold text-ink-2 transition-colors hover:bg-surface-2"
-      >
-        <Shield size={20} strokeWidth={1.8} /> VP admin
-      </NavLink>
       <div className="mt-auto flex items-center gap-2.5 px-1.5 py-2.5">
         <Avatar name={currentStudent.name} />
         <div className="min-w-0">
