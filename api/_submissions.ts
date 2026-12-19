@@ -1,6 +1,7 @@
 import { Router } from "express";
 import multer from "multer";
 import crypto from "crypto";
+import { put } from "@vercel/blob";
 import { sql } from "./_db.js";
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
@@ -11,10 +12,11 @@ router.post("/uploads", upload.single("file"), async (req, res) => {
   const file = req.file;
   if (!file) { res.status(400).json({ error: "No file provided" }); return; }
   const uploadId = `upl_${crypto.randomBytes(6).toString("hex")}`;
-  const storageKey = `uploads/${uploadId}_${file.originalname}`;
+  const blobPath = `uploads/${uploadId}_${file.originalname}`;
+  const blob = await put(blobPath, file.buffer, { access: "public", contentType: file.mimetype });
   await sql`
     INSERT INTO uploads (id, original_name, storage_key, size_bytes)
-    VALUES (${uploadId}, ${file.originalname}, ${storageKey}, ${file.size})
+    VALUES (${uploadId}, ${file.originalname}, ${blob.url}, ${file.size})
   `;
   res.json({ uploadId });
 });
